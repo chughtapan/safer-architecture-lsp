@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Ship the `software-architecture` agent skill in `skills/`, moved here from
+  Social Harness.
+
 ## 0.3.2 (2026-11-13)
 
 - Stop counting imports made by a composition root as folder cycles.

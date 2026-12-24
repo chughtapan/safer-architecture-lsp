@@ -85,6 +85,13 @@ is primary, and a sidecar crash never takes the primary down.
 See the [LSP server guide](./docs/lsp.md) for workspace discovery,
 diagnostic lifecycle, and teardown behavior.
 
+The package also ships an agent skill,
+[`software-architecture`](./skills/software-architecture/SKILL.md), with the
+design practices behind these rules: responsibility boundaries, API and data
+ownership, code organization and architectural audits. Point your agent
+host's skill folder at `skills/software-architecture` in the installed
+package.
+
 Verify it's alive: stderr logs one line per workspace registration and
 per publish (`published N finding(s) across M file(s) … in Xms`).
 
