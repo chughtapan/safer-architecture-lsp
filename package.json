@@ -1,6 +1,6 @@
 {
   "name": "@chughtapan/safer-architecture-lsp",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Whole-project TypeScript architecture analyzer: a check CLI for CI and agents, a stdio LSP for editors, and reason-carrying suppression waivers.",
   "type": "module",
   "license": "Apache-2.0",
@@ -24,6 +24,7 @@
   "files": [
     "dist/**",
     "docs/**",
+    "skills/**",
     "README.md",
     "LICENSE",
     "NOTICE"
