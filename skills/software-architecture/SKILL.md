@@ -3,7 +3,7 @@ name: software-architecture
 description: >-
   Design, implement and review software using shared architecture and engineering
   practices. Use for service boundaries, API and data design, code organization,
-  implementation readability and architectural audits.
+  implementation readability, testing and architectural audits.
 ---
 
 # Software architecture and engineering practices
@@ -12,8 +12,6 @@ Build systems whose contracts, ownership and ordinary execution paths are easy
 to understand. Apply these principles to new work as well as existing code.
 Use the repository's language, framework and tooling conventions for concrete
 implementation choices. Keep product-specific guarantees in its specifications.
-A project's own rules, writing guide and testing guide take precedence where
-they say more.
 
 ## Begin with the problem and its consumers
 
@@ -21,6 +19,11 @@ Identify the system's goal, inputs, outputs, consumers and constraints. Trace
 real use cases before choosing components. Distinguish requirements from choices
 inherited from an implementation. Explaining how a mechanism works does not
 establish why it is needed.
+
+Look for an existing dependency, platform feature or service that already owns
+the responsibility. Use its supported interface. Introduce custom machinery
+when it supplies a needed capability, and explain the tradeoff against the
+existing option. Design extensions for actual variation among consumers.
 
 ## Give responsibilities coherent boundaries
 
@@ -52,11 +55,15 @@ including list, lookup and pagination. Expose a field, setting, state or
 notification payload when a consumer acts on it. Keep internal budgets and
 bookkeeping with their owner. Represent the domain's meaningful states directly.
 
-Separate configurable policy from the mechanism that applies it.
+Keep a finite set closed when the system owns its members. Preserve the
+extensibility of values owned by providers, platforms or other external systems.
+Separate configurable policy from the mechanism that applies it. Put settings
+where the people responsible for changing them can maintain them.
 
 ## Own data and validation
 
-Use the caller's semantic values across component boundaries.
+Give each fact, invariant and authoritative state one owner. Derive other views
+where practical. Use the caller's semantic values across component boundaries.
 Keep wire records, database rows and recovery bookkeeping inside their owner.
 Retain distinct representations when their contracts differ, such as signed
 bytes and content a particular reader may see.
@@ -87,13 +94,23 @@ plain, precise names over unexplained qualifiers. If naming remains difficult,
 inspect the responsibilities before inventing another synonym. Carry a rename
 through its consumers and examples.
 
-## Keep tests that protect a contract
+For a naming audit, compare plausible alternatives and have independent readers
+predict meaning before seeing the author's explanation. Keep mistakes and
+disagreements, and verify the chosen name against the contract and source.
 
-Use properties when they express an invariant across meaningful inputs.
-Preserve observable rejection and non-disclosure tests, and independently
-useful interoperability vectors. A regenerated snapshot alone does not
-establish interoperability. An interface's use by tests does not establish a
-production need for it.
+## Test behavior through the owning contract
+
+Test observable behavior and meaningful invariants through public interfaces.
+Use service tests for the behavior a service owns and real integration tests for
+interactions between components. Use properties when they express an invariant
+across meaningful inputs. Follow the repository's test layout and keep related
+cases with their owner.
+
+Prefer assertions that survive internal refactoring. Remove tests that merely
+pin private layout, helper calls or retired symbols. Preserve observable
+rejection and non-disclosure tests, and independently useful interoperability
+vectors. A regenerated snapshot alone does not establish interoperability.
+An interface's use by tests does not establish a production need for it.
 
 ## Evolve the system deliberately
 
@@ -105,7 +122,6 @@ choice with new evidence and identify that evidence explicitly.
 For a boundary or layout change, show the resulting contracts, dependency
 direction, flow and affected file tree. Identify behavior a proposed change
 would lose and obtain agreement on changes outside the authorized scope.
-Fixing every instance of the defect being fixed is within scope.
 Follow the project's compatibility policy rather than assuming a reset or
 preserving an unused path by default.
 
@@ -114,29 +130,3 @@ fixtures, generators and documentation. Remove machinery that served only the
 old path. Respect intentional work in progress and explicit deferrals. Measure
 improvement by the concepts, owners, states and transitions readers must
 understand. File and line counts provide supporting evidence.
-
-Run checks covering affected consumers plus the repository's required gates.
-Match review to the changed contracts and risks through its review process.
-Repeat checks or review when new changes, failures or unresolved findings
-justify it. Report what changed, why it helps, the checks actually run and any
-remaining limitations.
-
-## Audit
-
-An audit should make decisions easier. Trace a concrete reader or caller
-problem through the owning contract, implementation, and consumers. Challenge
-whether each responsibility, abstraction, state, and configuration choice is
-needed. Look for competing owners, repeated transformations, and special cases
-that disappear when the boundary changes. Naming follows that analysis.
-
-Recommend a specific change and explain why it beats a credible alternative.
-Show the resulting input-to-output flow, identify what is removed or
-consolidated, and state the compatibility and safety costs. Give observable
-acceptance criteria. Separate verified behavior from inference and identify
-the evidence that could change the recommendation. An unresolved question
-should name the missing evidence and how to obtain it.
-
-Rank findings by their effect on users, correctness, and system complexity.
-Keep routine repairs separate from architectural decisions. Separate current
-behavior, contract requirements, and future intent. Keep proposals and
-investigation results in the owning issue, PR, or decision record.
