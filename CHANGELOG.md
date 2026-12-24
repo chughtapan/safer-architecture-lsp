@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.3 (2026-12-24)
 
 - Ship the `software-architecture` agent skill in `skills/`, moved here from
   Social Harness.
