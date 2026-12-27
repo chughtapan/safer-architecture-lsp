@@ -25,10 +25,9 @@ import { packageMeshDiagnostics, productionFolderGraph } from "./mesh.js";
  * Run every folder-graph architecture check against the project graph
  * and return their combined diagnostic list. Composes the cycle,
  * mesh-density, distant-import, cross-domain-sibling, and cross-layer
- * checks into a single pass. Folder cycles and the mesh cycle count are
- * read from the edges a composition root is not solely responsible for;
- * the root/internal check reads every production edge, because the root
- * entry it guards is usually a composition root itself.
+ * checks into a single pass. Cycles and density exclude imports made only
+ * by composition roots. The root/internal check reads every production
+ * edge because the entry it guards is usually a composition root itself.
  * @param graph Project architecture graph (modules, folders, edges).
  * @param options Resolved architecture rule options with policy lists.
  * @returns Combined diagnostics from every folder-graph check.

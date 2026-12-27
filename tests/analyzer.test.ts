@@ -55,8 +55,7 @@ const WIRED_APP_FILES: Readonly<Record<string, string>> = {
 };
 
 /**
- * Domains for the wired-app projects, with the mesh check lowered to their
- * size so its cycle budget is exercised and its density budget never is.
+ * The two folders can depend on each other in two directions. Allow one.
  */
 const WIRED_APP_OPTIONS = {
   domains: [
@@ -65,7 +64,7 @@ const WIRED_APP_OPTIONS = {
     { name: "billing", roots: ["src/billing"], entrypoints: ["src/billing/index.ts"], reason: "payment lifecycle" },
   ],
   minPackageMeshFolders: 2,
-  maxFolderEdgeDensity: 1,
+  maxFolderEdgeDensity: 0.5,
 } satisfies ArchitectureOptionsInput;
 
 /**
@@ -73,6 +72,9 @@ const WIRED_APP_OPTIONS = {
  * `app` is absent: it reaches `orders` only through the wiring file.
  */
 const EXPECTED_ORDINARY_FOLDER_CYCLE = "Folder dependency cycle: billing <-> orders.";
+
+/** Billing and orders import each other, and orders reads app settings. */
+const EXPECTED_ORDINARY_FOLDER_MESH = "3 folder dependencies, 1 cycle group, and density 0.50";
 
 const MAIN_IS_COMPOSITION_ROOT = {
   ...WIRED_APP_OPTIONS,
@@ -133,13 +135,26 @@ it("reports folder cycles and cross-domain sibling imports", () => {
   expect(ruleIds).toContain(CROSS_DOMAIN_SIBLING_IMPORT_RULE);
 });
 
-it("does not count a composition root's imports as a folder cycle", () => {
+it("excludes wiring from folder cycles and density", () => {
   fixture = makeFixture(WIRED_APP_FILES);
   const ruleIds = ruleIdsFor(fixture.root, MAIN_IS_COMPOSITION_ROOT);
-  // `app -> orders` exists only because the wiring file imports what it
-  // wires, so neither the cycle rule nor the mesh cycle budget may see it.
+  // Only orders -> app counts, so density is exactly 0.5.
   expect(ruleIds).not.toContain(FOLDER_CYCLE_RULE);
   expect(ruleIds).not.toContain(PACKAGE_MESH_RULE);
+});
+
+it("counts a dependency shared by a composition root and ordinary code", () => {
+  fixture = makeFixture({
+    ...WIRED_APP_FILES,
+    "src/app/view.ts":
+      'import { orders } from "../orders/index.js";\nexport const count: number = orders;\n',
+  });
+  const ruleIds = ruleIdsFor(fixture.root, {
+    ...MAIN_IS_COMPOSITION_ROOT,
+    maxFolderCycles: 1,
+  });
+  // The cycle fits the budget. Only density can trigger this finding.
+  expect(ruleIds).toContain(PACKAGE_MESH_RULE);
 });
 
 it("reports the same folder cycle when the importing file is not a composition root", () => {
@@ -165,6 +180,8 @@ it("still reports a cycle between ordinary folders beside a composition root", (
   // joins them only through the wiring file and stays out of the group.
   expect(cycles).toHaveLength(1);
   expect(cycles[0]?.message).toContain(EXPECTED_ORDINARY_FOLDER_CYCLE);
+  const mesh = report.diagnostics.find((d) => d.ruleId === PACKAGE_MESH_RULE);
+  expect(mesh?.message).toContain(EXPECTED_ORDINARY_FOLDER_MESH);
 });
 
 it("reports internal code importing back through a composition-root entry", () => {

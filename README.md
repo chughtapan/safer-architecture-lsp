@@ -168,10 +168,11 @@ must target destination entrypoints; domain dependencies must be acyclic; and
 side-effect-only cross-domain imports are restricted to composition roots. See
 [CUPID enforcement](./docs/cupid.md).
 
-A composition root imports from every folder it wires, so its imports do not
-form folder cycles: `no-folder-cycle` and the cycle count of `no-package-mesh`
-ignore a folder edge that only composition roots create. `no-root-internal-cycle`
-still reads them, because the root entry is usually a composition root.
+`no-folder-cycle` and `no-package-mesh` exclude dependencies introduced
+only by composition roots. If a startup file and an ordinary module in
+the same folder both import from another folder, that dependency still
+counts toward cycles and density. `no-root-internal-cycle` checks all
+production imports because the root entry is usually a composition root.
 
 ## Rules
 
