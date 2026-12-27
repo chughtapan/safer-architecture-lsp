@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.4 (2026-12-27)
+
+- `no-package-mesh` now excludes dependencies introduced only by
+  `compositionRoots` from both density and the reported dependency count.
+  Any other production import in the same direction still counts.
+
 ## 0.3.3 (2026-12-24)
 
 - Ship the `software-architecture` agent skill in `skills/`, moved here from

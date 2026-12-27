@@ -489,17 +489,18 @@ adapter.
 
 ## no-package-mesh
 
-**Flags.** A whole-package shape that is a web rather than a stack. Once
-the project has at least `minPackageMeshFolders` production folders, the
-pass fires if folder-edge **density** exceeds `maxFolderEdgeDensity` or
-the number of folder cycle groups exceeds `maxFolderCycles`. Density is
-distinct directed folder pairs over all possible ordered pairs, and
-counts every production folder edge. Cycle groups are counted the way
-[no-folder-cycle](#no-folder-cycle) finds them, so an edge that only
-`compositionRoots` files create does not form one. One
-finding for the project. Message: `Package folder graph has N production
-folders, E production folder edges, C cycle groups, and density D. This
-is a mesh, not a layered package shape.` Severity `warn`.
+**Flags.** Once a project has at least `minPackageMeshFolders` production
+folders, the check warns if dependency **density** exceeds
+`maxFolderEdgeDensity` or the number of cycle groups exceeds
+`maxFolderCycles`. Both measures use the dependencies that
+[no-folder-cycle](#no-folder-cycle) counts. A dependency from folder A
+to folder B counts if at least one production file in A outside
+`compositionRoots` imports from B. Density divides the number of distinct
+directed dependencies by the number of possible ordered pairs of
+different production folders.
+
+The check reports one warning per project. `Package folder graph has N
+production folders, E folder dependencies, C cycle groups, and density D.`
 
 **Why.** When every folder can reach every other, there is no settled
 direction to escalate along; the package has become one large
